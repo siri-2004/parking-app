@@ -1,0 +1,76 @@
+<html lang="en">
+<head>
+    <title>User Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" 
+    integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+</head>
+<body>
+    <div class="container my-4">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">Welcome {{ this_user.username }}</a>
+                <div class="collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" href="/user/history">History</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/user/summary">Summary</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/login">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <h3 class="mb-3">Occupied Spots</h3>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Spot ID</th>
+                    <th>Location</th>
+                    <th>Occupied At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for spot in occupied_spots %}
+                <tr>
+                    <td>{{ spot.id }}</td>
+                    <td>{{ spot.parking_lot.primary_loc }}</td>
+                    <td>{{ spot.occupied_at.strftime('%Y-%m-%d %H:%M:%S') if spot.occupied_at else 'N/A' }}</td>
+                    <td><a href="/release_spot/{{ spot.id }}" class="btn btn-secondary">Release</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No occupied spots.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <h3 class="mb-3">Available Lots</h3>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Lot ID</th>
+                    <th>Location</th>
+                    <th>Available</th>
+                    <th>Occupied</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lot in available_lots %}
+                <tr>
+                    <td>{{ lot.id }}</td>
+                    <td>{{ lot.primary_loc }} (Pin: {{ lot.pincode }})</td>
+                    <td>{{ lot.available }}</td>
+                    <td>{{ lot.occupied }}</td>
+                    <td>{{ lot.total }}</td>
+                    <td>
+                        <a href="/occupy_spot/{{ lot.id }}" class="btn btn-success">Occupy</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No available lots.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
